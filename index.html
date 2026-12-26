@@ -66,13 +66,24 @@ if((!old||old.car!==b.car)&&!car(b.car).on)return alert('આ ગાડી બં
 const x=clash(b.car,b.s,b.e,b.id);
 if(x){const free=db.cars.filter(c=>c.on&&!clash(c.id,b.s,b.e,b.id)).map(c=>c.name).join(', ');return alert(`⚠️ આ ગાડી પહેલેથી બુક છે\n${car(x.car).name}\n${x.name}, ${x.mob}\n${when(x.s)} થી ${when(x.e)}\n${x.dest}\n\nખાલી ગાડી: ${free||'કોઈ નથી'}`)}
 if(old)db.b[db.b.indexOf(old)]=b;else db.b.push(b);if(save())detail(b.id)}
+/* photos and videos live in IndexedDB; too large for localStorage */
+let picking=0;
+function idb(mode,fn){return new Promise((ok,no)=>{const o=indexedDB.open('avdhi-media',1);o.onupgradeneeded=()=>o.result.createObjectStore('f',{keyPath:'id'}).createIndex('b','b');o.onerror=()=>no(o.error);o.onsuccess=()=>{const t=o.result.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>{o.result.close();ok(r.result)};t.onerror=t.onabort=()=>{o.result.close();no(t.error)}}})}
+const listMedia=b=>idb('readonly',st=>st.index('b').getAll(b));
+let urls=[];
+async function showMedia(b){try{const a=await listMedia(b),el=$('media');if(!el||el.dataset.b!==b)return;urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+el.innerHTML=a.sort((x,y)=>x.date.localeCompare(y.date)).map(m=>{const u=URL.createObjectURL(m.blob);urls.push(u);return `<div class="c"><b>${E(m.label)}</b><br><small>${when(m.date)}</small>${m.video?`<video src="${u}" controls playsinline preload="metadata" style="width:100%"></video>`:`<img src="${u}" alt="${E(m.label)}" style="width:100%">`}<button class="r" onclick="delMedia('${m.id}','${b}')">ફોટો/વીડિયો કાઢો</button></div>`}).join('')||'<p>હજી ફોટો કે વીડિયો નથી</p>'}catch(e){alert('ફોટો/વીડિયો ખૂલ્યા નથી')}}
+async function addMedia(b,input){picking=0;const label=$('mlabel').value;try{for(const f of input.files){if(f.size>200e6){alert('ફાઇલ 200 MB થી મોટી છે. ટૂંકો વીડિયો લો.');continue}await idb('readwrite',st=>st.put({id:id(),b,label,date:now(),video:f.type.startsWith('video'),blob:f}))}}catch(e){alert('Save ન થયું. ફોનમાં જગ્યા તપાસો.')}input.value='';if(open)showMedia(b)}
+async function delMedia(m,b){if(!confirm('કાઢી નાખવું?'))return;await idb('readwrite',st=>st.delete(m));showMedia(b)}
+async function dropMedia(b){for(const m of await listMedia(b))await idb('readwrite',st=>st.delete(m.id))}
 function detail(i){const b=bk(i);show(`<div class="c"><h3>${E(b.name)} ${b.cancel?'(રદ)':''}</h3><a href="tel:${E(b.mob)}">${E(b.mob)}</a><p>${E(car(b.car).name)} ${E(car(b.car).reg)}<br>${when(b.s)} થી ${when(b.e)}<br>${E(b.dest)}<br>${E(b.notes)}</p>કુલ ${R(b.total)}, જમા ${R(paid(b))}, બાકી ${R(due(b))}</div>${b.pay.map((p,n)=>`<div class="c" onclick="delPay('${i}',${n})">${when(p.date)} ${p.kind} ${E(p.method)}<b style="float:right">${R(p.amt)} ✕</b></div>`).join('')}
 <div class="c"><select id="kind">${opts(['Partial','Advance','Final','Refund'].map(x=>[x,x]))}</select><input id="amt" type="number" placeholder="રકમ ₹"><select id="pm">${opts(methods)}</select><button onclick="addPay('${i}')">ચુકવણી ઉમેરો</button></div>
-${b.cancel?'':`<button onclick="bookingForm('${i}')">Edit</button><button class="r" onclick="cancelB('${i}')">બુકિંગ રદ કરો</button>`}<button class="r" onclick="delB('${i}')">Delete</button>`)}
+<div class="c"><b>મીટર ફોટો / ગાડીનો વીડિયો</b><select id="mlabel">${opts(['ઉપાડ - મીટર ફોટો','પરત - મીટર ફોટો','ઉપાડ - ગાડી વીડિયો','પરત - ગાડી વીડિયો','બીજું'].map(x=>[x,x]))}</select><input type="file" accept="image/*,video/*" onclick="picking=Date.now()" oncancel="picking=0" onchange="addMedia('${i}',this)"></div><div id="media" data-b="${i}"></div>
+${b.cancel?'':`<button onclick="bookingForm('${i}')">Edit</button><button class="r" onclick="cancelB('${i}')">બુકિંગ રદ કરો</button>`}<button class="r" onclick="delB('${i}')">Delete</button>`);showMedia(i)}
 function addPay(i){const b=bk(i),k=$('kind').value,a=Number($('amt').value)||(k==='Final'?due(b):0),max=k==='Refund'?paid(b):due(b);if(a<=0||a>max)return alert('1 થી '+max+' સુધીની રકમ લખો');b.pay.push({amt:k==='Refund'?-a:a,date:now(),method:$('pm').value,kind:k});save();detail(i)}
 function delPay(i,n){if(confirm('આ ચુકવણી કાઢી નાખવી?')){bk(i).pay.splice(n,1);save();detail(i)}}
 function cancelB(i){if(confirm('બુકિંગ રદ કરવું?')){bk(i).cancel=true;save();detail(i)}}
-function delB(i){if(confirm('કાયમ માટે delete? આવકના રિપોર્ટ બદલાશે.')){db.b=db.b.filter(x=>x.id!==i);save();go('book')}}
+function delB(i){if(confirm('કાયમ માટે delete? આવકના રિપોર્ટ બદલાશે.')){db.b=db.b.filter(x=>x.id!==i);if(save())dropMedia(i);go('book')}}
 function editCar(i){const c=car(i),n=prompt('ગાડીનું નામ',c.name);if(n===null)return;const r=prompt('રજિસ્ટ્રેશન નંબર',c.reg);if(r===null)return;c.name=n.trim()||c.name;c.reg=r.trim().toUpperCase();c.on=confirm('બુકિંગ માટે ઉપલબ્ધ? (OK = હા, Cancel = ના)');save();V.cars()}
 async function backup(){const f=new File([JSON.stringify(db)],'avdhi-backup-'+now().slice(0,10)+'.json',{type:'application/json'});if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
 async function restore(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cars)||!Array.isArray(d.b))throw 0;if(confirm('હાલનો બધો ડેટા બદલાશે. ચાલુ રાખવું?')){db=d;broken=false;save();go('home')}}catch(e){alert('ખોટી backup ફાઇલ')}}
@@ -81,6 +92,6 @@ async function setPin(){const p=prompt('નવો 4–6 અંકનો PIN');if
 function lock(){open=false;$('nav').innerHTML='';show(`<div class="c"><h3>${db.pin?'PIN લખો':'નવો 4–6 અંકનો PIN બનાવો'}</h3><input id="p" type="password" inputmode="numeric"><button onclick="unlock()">ખોલો</button></div>`)}
 async function unlock(){const p=$('p').value;if(!/^\d{4,6}$/.test(p))return alert('4–6 અંક લખો');const h=await hash(p);if(!db.pin){db.pin=h;if(!save())return}else if(h!==db.pin)return alert('ખોટો PIN');open=true;
 $('nav').innerHTML=[['home','🏠 Home'],['book','📋 બુકિંગ'],['cal','📅 કેલેન્ડર'],['rep','📊 રિપોર્ટ'],['cars','🚗 ગાડી']].map(([k,t])=>`<button onclick="go('${k}')">${t}</button>`).join('');go('home')}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&open&&document.activeElement?.type!=='file')lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&open&&document.activeElement?.type!=='file'&&Date.now()-picking>3e5)lock()});
 navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();lock();
 </script></body></html>
