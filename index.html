@@ -2,16 +2,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AVDHI CAR">
 <title>AVDHI CAR RENT</title><style>
-:root{--n:#0a1f45}*{box-sizing:border-box}body{margin:0;font:16px -apple-system,sans-serif;background:#f3f5fa;color:#111;padding-bottom:90px}
-header{position:sticky;top:0;background:var(--n);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;font-weight:700}
-main{padding:12px}.c{background:#fff;border-radius:12px;padding:12px;margin-bottom:8px}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.g .c{background:var(--n);color:#fff;margin:0}.c b.v{display:block;font-size:22px}
-input,select,textarea,button{font:inherit;width:100%;padding:11px;margin:4px 0 8px;border:1px solid #ccd;border-radius:10px;background:#fff;color:#111}
-button{background:var(--n);color:#fff;font-weight:600}button.r{background:#b3261e}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;padding:4px 4px env(safe-area-inset-bottom)}
-nav button{background:none;color:var(--n);font-size:12px;border:0}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{padding:8px 0;margin:0;color:#111;border:2px solid transparent}
-</style></head><body><header>AVDHI CAR RENT</header><main id="m"></main><nav id="nav"></nav><script>
+:root{--n:#0b1e4a;--a:#2f6bff;--g:#f5b841}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px -apple-system,sans-serif;background:#eef2fb;color:#14213d;padding-bottom:110px}
+header{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#081634,#1b3f91);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 18px 16px;border-radius:0 0 24px 24px;box-shadow:0 6px 18px #0b1e4a44;font-weight:800;font-size:19px;letter-spacing:.5px}
+header i{font-style:normal;font-size:24px;background:#fff;border-radius:14px;padding:5px 8px}header small{display:block;font-size:11px;font-weight:600;color:var(--g);letter-spacing:2px}
+main{padding:14px}h3{margin:18px 4px 10px}.c{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;box-shadow:0 3px 12px #0b1e4a14}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .c{margin:0;color:#fff;background:linear-gradient(140deg,#0b1e4a,#24509f);font-size:14px}
+.g .c:nth-child(2){background:linear-gradient(140deg,#0d7a55,#22b07d)}.g .c:nth-child(3){background:linear-gradient(140deg,#c0392b,#f0685a)}.g .c:nth-child(6){background:linear-gradient(140deg,#b86e00,#eda02a)}
+.g i{float:right;font-style:normal;font-size:24px}.g b.v{display:block;font-size:26px;margin-bottom:2px}
+.bk{border-left:6px solid var(--a);line-height:1.6}.bk.due{border-color:#e5484d}.bk.ok{border-color:#1fa774}.bk.x{border-color:#e89b1c;opacity:.75}
+.tag{float:right;font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;background:#eef2fb}
+input,select,textarea,button{font:inherit;width:100%;padding:13px;margin:5px 0 10px;border:1.5px solid #d9e0f0;border-radius:14px;background:#fff;color:#14213d}
+input:focus,select:focus{outline:2px solid var(--a)}button{background:linear-gradient(135deg,var(--n),var(--a));border:0;color:#fff;font-weight:700;box-shadow:0 4px 10px #2f6bff33}button:active{transform:scale(.97)}button.r{background:#fdecec;color:#c62828;box-shadow:none}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 18px #0b1e4a1f;padding:6px 6px env(safe-area-inset-bottom)}nav:empty{display:none}
+nav button{background:none;box-shadow:none;color:#7a86a3;font-size:11px;padding:6px 0;margin:0}nav i{display:block;font-style:normal;font-size:22px}nav button.on{background:#e6edff;color:var(--a)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal button{padding:9px 0;margin:0;color:#14213d;border:2px solid transparent;box-shadow:none}
+</style></head><body><header><i>🚘</i><div>AVDHI CAR RENT<small>CAR RENTAL MANAGER</small></div></header><main id="m"></main><nav id="nav"></nav><script>
 const KEY='avdhi',$=id=>document.getElementById(id),R=v=>'₹'+v.toLocaleString('en-IN');
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -25,7 +31,7 @@ const car=i=>db.cars.find(c=>c.id===i)||{name:'?',reg:''},bk=i=>db.b.find(x=>x.i
 const paid=b=>b.pay.reduce((s,p)=>s+p.amt,0),due=b=>b.cancel?0:b.total-paid(b);
 /* back-to-back allowed: end == start is not a conflict */
 const clash=(c,s,e,skip)=>db.b.find(x=>x.id!==skip&&!x.cancel&&x.car===c&&x.s<e&&s<x.e);
-const row=b=>`<div class="c" onclick="detail('${b.id}')"><b>${E(car(b.car).name)}: ${E(b.name)}</b><br><small>${when(b.s)} થી ${when(b.e)}</small><br>${b.cancel?'રદ / Cancelled':'બાકી / Due: '+R(due(b))}</div>`;
+const row=b=>`<div class="c bk ${b.cancel?'x':due(b)>0?'due':'ok'}" onclick="detail('${b.id}')"><span class="tag">${b.cancel?'રદ':due(b)>0?'બાકી '+R(due(b)):'✓ ચૂકતે'}</span><b>🚗 ${E(car(b.car).name)}</b><br>👤 ${E(b.name)}<br><small>🗓 ${when(b.s)} → ${when(b.e)}</small></div>`;
 const rows=a=>a.map(row).join('')||'<p>કોઈ બુકિંગ નથી</p>';
 const line=(a,v)=>`<div class="c">${E(a)}<b style="float:right">${v}</b></div>`;
 const opts=(a,sel)=>a.map(([v,t])=>`<option value="${E(v)}"${v===sel?' selected':''}>${E(t)}</option>`).join('');
@@ -33,10 +39,10 @@ const methods=['Cash','UPI','Bank','Card','Cheque'].map(x=>[x,x]);
 const pays=()=>db.b.flatMap(b=>b.pay.map(p=>({...p,b})));
 const income=k=>pays().filter(p=>p.date.startsWith(k)).reduce((s,p)=>s+p.amt,0);
 function show(h){$('m').innerHTML=h;scrollTo(0,0)}
-function go(t){tab=t;V[t]()}
+function go(t){tab=t;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));V[t]()}
 const V={
 home(){const t=now(),d=t.slice(0,10),live=db.b.filter(x=>!x.cancel).sort((a,b)=>a.s.localeCompare(b.s)),rent=new Set(live.filter(x=>x.s<=t&&t<x.e).map(x=>x.car)),today=live.filter(x=>x.s<=d+'T23:59'&&x.e>d+'T00:00'),up=live.filter(x=>x.s>t);
-show('<div class="g">'+[['કુલ ગાડી',db.cars.length],['ખાલી',db.cars.filter(c=>c.on&&!rent.has(c.id)).length],['ભાડે',rent.size],['આવનાર',up.length],['આજના બુકિંગ',today.length],['બાકી રકમ',R(db.b.reduce((s,b)=>s+due(b),0))],['આજની આવક',R(income(d))],['મહિનાની આવક',R(income(d.slice(0,7)))]].map(([a,v])=>`<div class="c"><b class="v">${v}</b>${a}</div>`).join('')+'</div><h3>આજે</h3>'+rows(today)+'<h3>આવનાર</h3>'+rows(up.slice(0,10)))},
+show('<div class="g">'+[['કુલ ગાડી',db.cars.length],['ખાલી',db.cars.filter(c=>c.on&&!rent.has(c.id)).length],['ભાડે',rent.size],['આવનાર',up.length],['આજના બુકિંગ',today.length],['બાકી રકમ',R(db.b.reduce((s,b)=>s+due(b),0))],['આજની આવક',R(income(d))],['મહિનાની આવક',R(income(d.slice(0,7)))]].map(([a,v],n)=>`<div class="c"><i>${['🚘','✅','🔑','📅','📌','⏳','💵','💰'][n]}</i><b class="v">${v}</b>${a}</div>`).join('')+'</div><h3>આજે</h3>'+rows(today)+'<h3>આવનાર</h3>'+rows(up.slice(0,10)))},
 book(){show(`<button onclick="bookingForm()">+ નવું બુકિંગ</button><input placeholder="નામ કે મોબાઇલ શોધો" oninput="find(this.value)"><div id="list"></div>`);find('')},
 cal(){const [y,m]=day.split('-').map(Number),blank=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
 const on=(d,c)=>db.b.filter(x=>(!c||x.car===c)&&x.s<=d+'T23:59'&&x.e>d+'T00:00');
@@ -89,9 +95,9 @@ async function backup(){const f=new File([JSON.stringify(db)],'avdhi-backup-'+no
 async function restore(f){try{const d=JSON.parse(await f.text());if(!Array.isArray(d.cars)||!Array.isArray(d.b))throw 0;if(confirm('હાલનો બધો ડેટા બદલાશે. ચાલુ રાખવું?')){db=d;broken=false;save();go('home')}}catch(e){alert('ખોટી backup ફાઇલ')}}
 const hash=async p=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('avdhi:'+p)))].join('.');
 async function setPin(){const p=prompt('નવો 4–6 અંકનો PIN');if(!/^\d{4,6}$/.test(p||''))return alert('PIN બદલાયો નથી');db.pin=await hash(p);if(save())alert('PIN સેટ થયો')}
-function lock(){open=false;$('nav').innerHTML='';show(`<div class="c"><h3>${db.pin?'PIN લખો':'નવો 4–6 અંકનો PIN બનાવો'}</h3><input id="p" type="password" inputmode="numeric"><button onclick="unlock()">ખોલો</button></div>`)}
+function lock(){open=false;$('nav').innerHTML='';show(`<div class="c" style="text-align:center;margin-top:40px"><div style="font-size:60px">🔐</div><h3>${db.pin?'PIN લખો':'નવો 4–6 અંકનો PIN બનાવો'}</h3><input id="p" type="password" inputmode="numeric"><button onclick="unlock()">ખોલો</button></div>`)}
 async function unlock(){const p=$('p').value;if(!/^\d{4,6}$/.test(p))return alert('4–6 અંક લખો');const h=await hash(p);if(!db.pin){db.pin=h;if(!save())return}else if(h!==db.pin)return alert('ખોટો PIN');open=true;
-$('nav').innerHTML=[['home','🏠 Home'],['book','📋 બુકિંગ'],['cal','📅 કેલેન્ડર'],['rep','📊 રિપોર્ટ'],['cars','🚗 ગાડી']].map(([k,t])=>`<button onclick="go('${k}')">${t}</button>`).join('');go('home')}
+$('nav').innerHTML=[['home','🏠 Home'],['book','📋 બુકિંગ'],['cal','📅 કેલેન્ડર'],['rep','📊 રિપોર્ટ'],['cars','🚗 ગાડી']].map(([k,t])=>`<button data-t="${k}" onclick="go('${k}')"><i>${t.split(" ")[0]}</i>${t.split(" ")[1]}</button>`).join('');go('home')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&open&&document.activeElement?.type!=='file'&&Date.now()-picking>3e5)lock()});
 navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();lock();
 </script></body></html>
