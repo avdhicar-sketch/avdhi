@@ -37,7 +37,7 @@ function go(t){tab=t;V[t]()}
 const V={
 home(){const t=now(),d=t.slice(0,10),live=db.b.filter(x=>!x.cancel).sort((a,b)=>a.s.localeCompare(b.s)),rent=new Set(live.filter(x=>x.s<=t&&t<x.e).map(x=>x.car)),today=live.filter(x=>x.s<=d+'T23:59'&&x.e>d+'T00:00'),up=live.filter(x=>x.s>t);
 show('<div class="g">'+[['કુલ ગાડી',db.cars.length],['ખાલી',db.cars.filter(c=>c.on&&!rent.has(c.id)).length],['ભાડે',rent.size],['આવનાર',up.length],['આજના બુકિંગ',today.length],['બાકી રકમ',R(db.b.reduce((s,b)=>s+due(b),0))],['આજની આવક',R(income(d))],['મહિનાની આવક',R(income(d.slice(0,7)))]].map(([a,v])=>`<div class="c"><b class="v">${v}</b>${a}</div>`).join('')+'</div><h3>આજે</h3>'+rows(today)+'<h3>આવનાર</h3>'+rows(up.slice(0,10)))},
-book(){show(`<button onclick="form()">+ નવું બુકિંગ</button><input placeholder="નામ કે મોબાઇલ શોધો" oninput="find(this.value)"><div id="list"></div>`);find('')},
+book(){show(`<button onclick="bookingForm()">+ નવું બુકિંગ</button><input placeholder="નામ કે મોબાઇલ શોધો" oninput="find(this.value)"><div id="list"></div>`);find('')},
 cal(){const [y,m]=day.split('-').map(Number),blank=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();
 const on=(d,c)=>db.b.filter(x=>(!c||x.car===c)&&x.s<=d+'T23:59'&&x.e>d+'T00:00');
 let h=`<select onchange="carF=this.value;V.cal()">${opts([['','બધી ગાડી'],...db.cars.map(c=>[c.id,c.name])],carF)}</select><input type="month" value="${day.slice(0,7)}" onchange="if(this.value){day=this.value+'-01';V.cal()}"><div class="cal">${'<span></span>'.repeat(blank)}`;
@@ -53,7 +53,7 @@ show(h)},
 cars(){show(db.cars.map(c=>`<div class="c" onclick="editCar('${c.id}')"><b>${E(c.name)}</b> ${E(c.reg)}<br>${c.on?'ઉપલબ્ધ':'બંધ'}</div>`).join('')+`<button onclick="backup()">Backup લો</button><label>Backup પાછું લાવો<input type="file" accept=".json" onchange="restore(this.files[0])"></label><button onclick="setPin()">PIN બદલો</button>`)}
 };
 function find(q){q=q.toLowerCase();$('list').innerHTML=rows(db.b.filter(b=>b.name.toLowerCase().includes(q)||b.mob.includes(q)).sort((a,b)=>b.s.localeCompare(a.s)))}
-function form(i){const b=bk(i)||{car:'c0',name:'',mob:'',s:now(),e:local(new Date(Date.now()+864e5)),dest:'',total:'',method:'Cash',notes:''};
+function bookingForm(i){const b=bk(i)||{car:'c0',name:'',mob:'',s:now(),e:local(new Date(Date.now()+864e5)),dest:'',total:'',method:'Cash',notes:''};
 const f=(k,t,type='text')=>`<label>${t}<input id="${k}" type="${type}" value="${E(b[k])}"></label>`;
 show(`<div class="c">${f('name','ગ્રાહકનું નામ')}${f('mob','મોબાઇલ','tel')}${f('s','ઉપાડ તારીખ-સમય','datetime-local')}${f('e','પરત તારીખ-સમય','datetime-local')}<label>ગાડી<select id="car">${opts(db.cars.map(c=>[c.id,c.name+' '+c.reg]),b.car)}</select></label>${f('dest','ક્યાં જવાનું')}${f('total','કુલ રકમ ₹','number')}${i?'':'<label>એડવાન્સ ₹<input id="adv" type="number"></label>'}<label>ચુકવણી રીત<select id="method">${opts(methods,b.method)}</select></label>${f('notes','નોંધ')}<button onclick="submit('${i||''}')">Save</button><button onclick="go(tab)">પાછા</button></div>`)}
 function submit(i){const old=bk(i),v=k=>$(k).value.trim(),adv=old?0:Number(v('adv'));
@@ -68,7 +68,7 @@ if(x){const free=db.cars.filter(c=>c.on&&!clash(c.id,b.s,b.e,b.id)).map(c=>c.nam
 if(old)db.b[db.b.indexOf(old)]=b;else db.b.push(b);if(save())detail(b.id)}
 function detail(i){const b=bk(i);show(`<div class="c"><h3>${E(b.name)} ${b.cancel?'(રદ)':''}</h3><a href="tel:${E(b.mob)}">${E(b.mob)}</a><p>${E(car(b.car).name)} ${E(car(b.car).reg)}<br>${when(b.s)} થી ${when(b.e)}<br>${E(b.dest)}<br>${E(b.notes)}</p>કુલ ${R(b.total)}, જમા ${R(paid(b))}, બાકી ${R(due(b))}</div>${b.pay.map((p,n)=>`<div class="c" onclick="delPay('${i}',${n})">${when(p.date)} ${p.kind} ${E(p.method)}<b style="float:right">${R(p.amt)} ✕</b></div>`).join('')}
 <div class="c"><select id="kind">${opts(['Partial','Advance','Final','Refund'].map(x=>[x,x]))}</select><input id="amt" type="number" placeholder="રકમ ₹"><select id="pm">${opts(methods)}</select><button onclick="addPay('${i}')">ચુકવણી ઉમેરો</button></div>
-${b.cancel?'':`<button onclick="form('${i}')">Edit</button><button class="r" onclick="cancelB('${i}')">બુકિંગ રદ કરો</button>`}<button class="r" onclick="delB('${i}')">Delete</button>`)}
+${b.cancel?'':`<button onclick="bookingForm('${i}')">Edit</button><button class="r" onclick="cancelB('${i}')">બુકિંગ રદ કરો</button>`}<button class="r" onclick="delB('${i}')">Delete</button>`)}
 function addPay(i){const b=bk(i),k=$('kind').value,a=Number($('amt').value)||(k==='Final'?due(b):0),max=k==='Refund'?paid(b):due(b);if(a<=0||a>max)return alert('1 થી '+max+' સુધીની રકમ લખો');b.pay.push({amt:k==='Refund'?-a:a,date:now(),method:$('pm').value,kind:k});save();detail(i)}
 function delPay(i,n){if(confirm('આ ચુકવણી કાઢી નાખવી?')){bk(i).pay.splice(n,1);save();detail(i)}}
 function cancelB(i){if(confirm('બુકિંગ રદ કરવું?')){bk(i).cancel=true;save();detail(i)}}
